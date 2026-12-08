@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --ref: #666666;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --ref: #9c9c9c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+  :lang(ja) body { font-family: system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; }
+  :lang(en) body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 40px 0 12px; }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 0 0 8px; }
+  .sub { color: var(--ink-2); font-size: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .spec h3 { font-size: 17px; margin-bottom: 2px; }
+  .spec dl { display: grid; grid-template-columns: minmax(4em, max-content) 1fr; gap: 6px 14px; margin: 14px 0 12px; }
+  .spec dt { color: var(--ink-2); white-space: nowrap; }
+  .spec dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .spec dd small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12.5px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 2px 10px 2px 8px;
+           border: 1px solid var(--border); border-radius: 999px; }
+  .badge i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .badge.high i { background: var(--good); } .badge.medium i { background: var(--warning); } .badge.low i { background: var(--critical); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tile .k { color: var(--ink-2); font-size: 13px; }
+  .tile .v { font-size: 24px; font-weight: 650; line-height: 1.3; }
+  .tile .v span { font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 3px; }
+  .tile .d { color: var(--ink-2); font-size: 12.5px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .chart { position: relative; padding: 14px 14px 8px; }
+  .chart h3 { margin: 0 0 2px; }
+  .chart .sub { font-size: 12.5px; margin-bottom: 4px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .baseline { stroke: var(--axis); stroke-width: 1; }
+  .chart .line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .refline { stroke: var(--ref); stroke-width: 1; stroke-dasharray: 4 4; }
+  .chart .reflabel { fill: var(--ink-2); font-size: 11px; }
+  .chart .cross { stroke: var(--axis); stroke-width: 1; }
+  .chart .dot { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+         border-radius: 6px; padding: 4px 8px; font-size: 12.5px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+         transform: translate(-50%, -130%); display: none; font-variant-numeric: tabular-nums; }
+  .tip b { font-weight: 650; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 500; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tablewrap { overflow-x: auto; }
+  ul.notes { margin: 0; padding-left: 20px; }
+  ul.notes li { margin-bottom: 6px; }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: 13px; }
+  footer { margin-top: 40px; color: var(--ink-2); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+{{BODY}}
+</main>
+<script>
+const DATA = {{DATA_JSON}};
+
+function fmtTime(s) {
+  s = Math.round(s); const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function niceMax(v) {
+  if (!(v > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function drawChart(host, cfg) {
+  const t = cfg.t || [], v = cfg.v || [];
+  if (t.length < 2) { host.remove(); return; }
+  const W = 560, H = 200, L = 46, R = 14, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
+  let mx = 0; for (const x of v) if (x > mx) mx = x;
+  for (const r of (cfg.refs || [])) if (r.v > mx) mx = r.v;
+  const yMax = cfg.yMax ? Math.max(cfg.yMax, mx) : niceMax(Math.max(mx * 1.05, cfg.minMax || 0));
+  const t0 = t[0], t1 = t[t.length - 1];
+  const X = x => L + (x - t0) / (t1 - t0) * pw, Y = y => T + ph - y / yMax * ph;
+  const dig = cfg.digits == null ? 1 : cfg.digits;
+  let s = '';
+  for (let i = 0; i <= 4; i++) {
+    const yv = yMax * i / 4, y = Y(yv);
+    s += '<line class="' + (i === 0 ? 'baseline' : 'gridline') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>';
+    s += '<text class="tick" x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + (+yv.toFixed(yMax < 10 ? 2 : 0)) + '</text>';
+  }
+  for (let i = 0; i <= 4; i++) {
+    const tv = t0 + (t1 - t0) * i / 4;
+    s += '<text class="tick" x="' + X(tv) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + fmtTime(tv) + '</text>';
+  }
+  for (const r of (cfg.refs || [])) {
+    const y = Y(r.v);
+    s += '<line class="refline" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>';
+    s += '<text class="reflabel" x="' + (W - R) + '" y="' + (y - 4) + '" text-anchor="end">' + r.label + '</text>';
+  }
+  let d = '';
+  for (let i = 0; i < t.length; i++) d += (i ? 'L' : 'M') + X(t[i]).toFixed(1) + ' ' + Y(v[i]).toFixed(1);
+  s += '<path class="line" d="' + d + '"/>';
+  s += '<line class="cross" y1="' + T + '" y2="' + (T + ph) + '" style="display:none"/><circle class="dot" r="4.5" style="display:none"/>';
+  s += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>';
+  host.insertAdjacentHTML('beforeend',
+    '<h3>' + cfg.title + '</h3><div class="sub">' + (cfg.sub || '') + '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + cfg.title + '">' + s + '</svg><div class="tip"></div>');
+  const svg = host.querySelector('svg'), cross = svg.querySelector('.cross'), dot = svg.querySelector('.dot'),
+        tip = host.querySelector('.tip'), hit = svg.querySelector('rect');
+  function move(ev) {
+    const bb = svg.getBoundingClientRect(), hb = host.getBoundingClientRect();
+    const px = (ev.clientX - bb.left) / bb.width * W;
+    const tv = t0 + (px - L) / pw * (t1 - t0);
+    let lo = 0, hi = t.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t[m] < tv) lo = m; else hi = m; }
+    const i = (tv - t[lo] < t[hi] - tv) ? lo : hi, x = X(t[i]), y = Y(v[i]);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.style.display = '';
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.style.display = '';
+    tip.innerHTML = '<b>' + v[i].toFixed(dig) + '</b> ' + cfg.unit + ' · ' + fmtTime(t[i]);
+    tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(bb.left - hb.left + x / W * bb.width, 60), hb.width - 60) + 'px';
+    tip.style.top = (bb.top - hb.top + y / H * bb.height) + 'px';
+  }
+  hit.addEventListener('mousemove', move);
+  hit.addEventListener('mouseleave', () => { cross.style.display = 'none'; dot.style.display = 'none'; tip.style.display = 'none'; });
+}
+
+DATA.runs.forEach((run, ri) => {
+  const host = document.getElementById('charts-' + ri); if (!host) return;
+  const s = run.series || {}, L = DATA.i18n,
+        add = cfg => { const c = document.createElement('div'); c.className = 'card chart'; host.appendChild(c); drawChart(c, cfg); };
+  if (s.fpsT && s.fpsT.length > 1) add({ title: L.fpsTitle, sub: L.fpsSub, unit: 'FPS', t: s.fpsT, v: s.fps, digits: 0,
+    refs: [{ v: DATA.minFps, label: L.minTarget }, { v: DATA.recFps, label: L.recTarget }] });
+  add({ title: L.cpuTitle, sub: L.cpuSub, unit: L.unitCores, t: s.t, v: s.cpuCores, yMax: DATA.cpuThreads, digits: 2 });
+  add({ title: L.threadTitle, sub: L.threadSub, unit: '%', t: s.t, v: s.cpuThread, yMax: 100, digits: 0 });
+  add({ title: L.gpuTitle, sub: L.gpuSub, unit: '%', t: s.t, v: s.gpuUtil, yMax: 100, digits: 0 });
+  add({ title: L.ramTitle, sub: L.ramSub, unit: 'GB', t: s.t, v: s.ramGB, digits: 2, minMax: 1 });
+  add({ title: L.vramTitle, sub: L.vramSub, unit: 'GB', t: s.t, v: s.vramGB, digits: 2, minMax: 1 });
+});
+</script>
+</body>
+</html>

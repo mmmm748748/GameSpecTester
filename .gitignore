@@ -1,0 +1,5 @@
+# measurement output
+results/
+
+# PresentMon is downloaded separately (see README)
+tools/*.exe
